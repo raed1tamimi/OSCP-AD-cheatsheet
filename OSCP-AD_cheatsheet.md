@@ -16,29 +16,29 @@
                          └──────────────┬──────────────┘
                                         ▼
           ┌──────────────────────── DO I HAVE A DOMAIN CRED? ───────────────────────┐
-          │ NO                                                                   YES │
+          │ NO                                                                  YES │
           ▼                                                                         ▼
-  ┌───────────────────────────┐                                  ┌──────────────────────────────┐
-  │ GET A FOOTHOLD  (P1)       │                                  │ ENUMERATE THE DOMAIN  (P4)     │
-  │ • web/service → shell/cred │                                  │ • BloodHound -c All  (do NOW)  │
-  │ • null-session → users.txt │                                  │ • nxc smb <subnet> -u -p       │
-  │ • AS-REP roast (-m 18200)  │                                  │   → WHERE am I (Pwn3d!) ?      │
-  │ • spray (check pass-pol!)  │                                  │ • get-desc-users, SPNs         │
-  └─────────────┬─────────────┘                                  └───────────────┬───────────────┘
+  ┌───────────────────────────┐                                   ┌──────────────────────────────┐
+  │ GET A FOOTHOLD  (P1)       │                                  │ ENUMERATE THE DOMAIN  (P4)   │
+  │ • web/service → shell/cred │                                  │ • BloodHound -c All  (do NOW)│
+  │ • null-session → users.txt │                                  │ • nxc smb <subnet> -u -p     │
+  │ • AS-REP roast (-m 18200)  │                                  │   → WHERE am I (Pwn3d!) ?    │
+  │ • spray (check pass-pol!)  │                                  │ • get-desc-users, SPNs       │
+  └─────────────┬─────────────┘                                   └───────────────┬──────────────┘
                 │ got a SHELL but not admin?                                      │
                 ▼                                                                 │
   ┌───────────────────────────┐                                                   │
-  │ LOCAL PRIVESC  (P2)        │                                                  │
-  │ • winPEAS                  │                                                  │
-  │ • whoami /priv →           │                                                  │
-  │   SeImpersonate? PrintSpoof│                                                  │
-  │ • unquoted / AlwaysInstall │                                                  │
+  │ LOCAL PRIVESC  (P2)       │                                                   │
+  │ • winPEAS                 │                                                   │
+  │ • whoami /priv →          │                                                   │
+  │  SeImpersonate? PrintSpoof│                                                   │
+  │ • unquoted / AlwaysInstall│                                                   │
   └─────────────┬─────────────┘                                                   │
                 ▼ now SYSTEM / local admin                                        │
   ┌───────────────────────────┐                                                   │
-  │ HARVEST CREDS  (P3)        │                                                  │
-  │ • nxc -M lsassy / --sam    │──── new hashes/creds ───► SPRAY THEM EVERYWHERE ─┤
-  │ • mimikatz logonpasswords  │                                                  │
+  │ HARVEST CREDS  (P3)       │                                                   │
+  │ • nxc -M lsassy / --sam   │──── new hashes/creds ───► SPRAY THEM EVERYWHERE  ─┤
+  │ • mimikatz logonpasswords │                                                   │
   └───────────────────────────┘                                                   │
                                                                                   ▼
                           ┌──────────── PICK A DOMAIN-PRIVESC PATH (P6) ───────────────┐

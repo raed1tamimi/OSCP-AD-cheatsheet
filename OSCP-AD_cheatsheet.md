@@ -50,7 +50,7 @@
                           │  write on computer?  → 6e RBCD → getST                     │
                           │  replication rights? → 6f DCSync                           │
                           └───────────────────────────────┬────────────────────────────┘
-                                                           ▼
+                                                          ▼
                              ┌──────────────────────────────────────────────┐
                              │ secretsdump → Administrator NT hash          │  P6/7
                              │ → PtH to the DC (psexec -hashes :<NT>)       │

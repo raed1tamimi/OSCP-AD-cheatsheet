@@ -10,7 +10,7 @@
 
 ```
                          ┌─────────────────────────────┐
-                         │  nmap -Pn -sC -sV -p-       │   P0
+                         │  rustscan -a <T> -- -sC -sV │   P0
                          │  88 + 389 + 445 ? ──────────┼──► it's the DC (save for later)
                          │  else ──────────────────────┼──► it's a CLIENT (start here)
                          └──────────────┬──────────────┘
@@ -108,13 +108,13 @@ Active Directory is the central database of a Windows network — every user, co
 
   WHAT YOU HOLD AT EACH STEP → WHAT IT UNLOCKS NEXT
   ─────────────────────────────────────────────────
-  a username               → spray / roast for a password
-  one domain password      → enumerate domain, find where it's local admin
-  local admin on one host  → dump LSASS → more users' hashes/tickets
-  a privileged ACL edge    → reset a password / add yourself to a group
+  a username                 → spray / roast for a password
+  one domain password        → enumerate domain, find where it's local admin
+  local admin on one host    → dump LSASS → more users' hashes/tickets
+  a privileged ACL edge      → reset a password / add yourself to a group
   a vulnerable cert template → request a cert "as Administrator"
-  replication rights        → DCSync every hash in the domain
-  the krbtgt hash           → forge any ticket forever (Golden Ticket)
+  replication rights         → DCSync every hash in the domain
+  the krbtgt hash            → forge any ticket forever (Golden Ticket)
 ```
 
 **Two things give you power in AD:**
@@ -130,13 +130,27 @@ Active Directory is the central database of a Windows network — every user, co
 
 ## Phase 0 — Recon: is this a DC or a member host?
 
+**▶ BEST — RustScan: find open ports in seconds, then auto-hand them to nmap `[OSCP-OK]`**
+
 ```bash
-nmap -Pn -sC -sV -p- <TARGET> -oA nmap_full        # [OSCP-OK]
+rustscan -a <TARGET> --ulimit 5000 -- -Pn -sC -sV -oN nmap_full.txt
+```
+
+- RustScan sweeps all 65535 ports *fast* (SYN, massively parallel), then pipes **only the open ones** into nmap so the slow `-sC -sV` runs against a handful of ports, not the whole range — same result as a full nmap in a fraction of the time.
+- Everything **after `--`** is passed straight to nmap: `-Pn` skip ping, `-sC` safe NSE scripts, `-sV` versions, `-oN` save. (No need for `-p-` here — RustScan already decided the ports.)
+- `--ulimit 5000` raises the open-file limit so it scans faster without `Too many open files` errors. Bump down to `--ulimit 1000` if a flaky lab/VPN drops packets.
+- ⚠️ RustScan is a *port scanner*, not an auto-exploiter — it's `[OSCP-OK]`. On a jittery VPN it can miss ports from going too fast; if results look thin, re-run with `-b 500` (lower batch size) or fall back to the nmap-only pass below.
+
+**↳ ALT — nmap only (RustScan not installed, or you want one tool end-to-end) `[OSCP-OK]`**
+
+```bash
+nmap -Pn -sC -sV -p- <TARGET> -oA nmap_full
 ```
 
 - `-Pn` skip ping (Windows often drops ICMP — without this you may declare a live host "down")
 - `-sC` safe NSE scripts · `-sV` service versions · `-p-` all 65535 ports (top-1000 misses high services)
 - `-oA` writes `.nmap`/`.gnmap`/`.xml` — nmap adds the extensions, don't type your own
+- Slower than RustScan because the version/script phase crawls every one of the 65535 ports; fine when you only have the one box and time to spare.
 
 **Fingerprint:** `53` DNS · `88` **Kerberos** · `135/139/445` RPC/NetBIOS/SMB · `389/636` LDAP/LDAPS · `464` kpasswd · `3268/3269` Global Catalog · `5985` WinRM · `3389` RDP.
 
@@ -870,6 +884,7 @@ ATTACKTIVEDIREC$:1000:aad3b435b51404eeaad3b435b51404ee:e9c38f54e20a76d85b9455657
 
 | Job | ▶ Modern | ↳ Classic / manual | Tag |
 | --- | --- | --- | --- |
+| Port scan | `rustscan` (→ pipes to nmap) | `nmap -p-` | OSCP-OK |
 | SMB/LDAP swiss-army | `netexec (nxc)` | `crackmapexec`, `smbclient`, `rpcclient` | OSCP-OK |
 | Legacy RPC enum | `enum4linux-ng` | `enum4linux` | OSCP-OK |
 | User enum (Kerberos) | `kerbrute` | `GetNPUsers` loop | OSCP-OK |
